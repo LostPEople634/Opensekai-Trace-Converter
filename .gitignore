@@ -1,0 +1,43 @@
+# ---- .NET / Visual Studio 构建产物 ----
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.pdb
+
+# ---- 第三方混淆器二进制（只保留配置文件，不提交 dll/exe）----
+buildtools/obfuscar/*
+!buildtools/obfuscar/obfuscar.xml
+
+# ---- 混淆映射表（机密：原名 ↔ 混淆名，仅用于还原报错堆栈，切勿公开）----
+buildtools/Mapping_*.txt
+**/Mapping*.txt
+*.map
+
+# ---- 本地日志 ----
+buildtools/*.log
+*.log
+
+# ---- 备份 / 临时文件 ----
+*.bak
+*.bak-*
+score.json.bak-*
+manifest.json.bak-*
+*.tmp
+*.old
+*~
+
+# ---- 打包产物（成品 exe 走 GitHub Releases，不放进 git 历史）----
+*.exe
+
+# ---- 操作系统垃圾文件 ----
+Thumbs.db
+ehthumbs.db
+desktop.ini
+.DS_Store

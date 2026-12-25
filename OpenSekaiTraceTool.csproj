@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>OpenSekaiTraceTool</AssemblyName>
+    <RootNamespace>OpenSekaiTraceTool</RootNamespace>
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <!--
+    可选代码混淆：仅当发布命令带 -p:Obfuscate=true 时执行。
+    关键：.NET 8 单文件打包 target GenerateSingleFileBundle 的输入是 @(FilesToBundle)，
+    其中主程序集物理文件位于 obj 中间目录（不是 bin 的 $(TargetPath)）。
+    因此必须在“打包前”直接替换 @(FilesToBundle) 里的主程序集条目，才能保证 exe 内是混淆版。
+    普通 dotnet build / publish 不带 Obfuscate 时这些 target 全部不执行，不影响日常开发。
+    注意：重复增量发布可能对已混淆 dll 二次混淆，出包脚本会先 dotnet clean。
+  -->
+
+  <!-- 核心：在依赖齐全的 bin 输出目录运行 Obfuscar，产出 obfout\主程序集（一次构建只跑一次） -->
+  <Target Name="ObfuscateCore" Condition="'$(Obfuscate)' == 'true'">
+    <PropertyGroup>
+      <_ObfXml>$(TargetDir)obfuscar.xml</_ObfXml>
+      <_ObfOutDll>$(TargetDir)obfout\$(TargetFileName)</_ObfOutDll>
+      <_ObfToolDll>$(MSBuildProjectDirectory)\buildtools\obfuscar\GlobalTools.dll</_ObfToolDll>
+    </PropertyGroup>
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\buildtools\obfuscar\obfuscar.xml"
+          DestinationFiles="$(_ObfXml)" SkipUnchangedFiles="false" />
+    <Exec Command="dotnet &quot;$(_ObfToolDll)&quot; &quot;$(_ObfXml)&quot;"
+          WorkingDirectory="$(TargetDir)" />
+    <!-- 同步覆盖 bin 与 obj 常规副本 -->
+    <Copy SourceFiles="$(_ObfOutDll)" DestinationFiles="$(TargetPath)"
+          OverwriteReadOnlyFiles="true" />
+    <Copy SourceFiles="$(_ObfOutDll)"
+          DestinationFiles="$(IntermediateOutputPath)$(TargetFileName)"
+          OverwriteReadOnlyFiles="true"
+          Condition="Exists('$(IntermediateOutputPath)$(TargetFileName)')" />
+    <Message Text="Obfuscar 已混淆主程序集: $(TargetFileName)" Importance="high" />
+  </Target>
+
+  <!-- 非单文件发布：Build 完成后混淆即可 -->
+  <Target Name="ObfuscateAfterBuild" AfterTargets="Build"
+          DependsOnTargets="ObfuscateCore"
+          Condition="'$(Obfuscate)' == 'true' And '$(PublishSingleFile)' != 'true'" />
+
+  <!-- 单文件发布：在 GenerateSingleFileBundle 打包前，替换 bundle 列表中的主程序集物理文件 -->
+  <Target Name="ObfuscateBeforeBundle"
+          BeforeTargets="GenerateSingleFileBundle"
+          DependsOnTargets="PrepareForBundle;ObfuscateCore"
+          Condition="'$(Obfuscate)' == 'true' And '$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <_BundleMain Include="@(FilesToBundle)"
+                   Condition="'%(FilesToBundle.Filename)%(FilesToBundle.Extension)' == '$(TargetFileName)'" />
+    </ItemGroup>
+    <Copy SourceFiles="$(_ObfOutDll)"
+          DestinationFiles="@(_BundleMain)"
+          OverwriteReadOnlyFiles="true" />
+    <Message Text="单文件打包前已替换 bundle 内主程序集，命中条目数: @(_BundleMain->Count())" Importance="high" />
+  </Target>
+
+</Project>
