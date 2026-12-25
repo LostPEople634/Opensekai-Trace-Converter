@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  OpenSekai Trace 转换器 混淆规则（Obfuscar 2.2.x）
+  说明：
+  - KeepPublicApi=false / HidePrivateApi=true：类型、方法、字段、事件尽量重命名
+  - RenameProperties=false：保留属性名。设置(AppSettings)用匿名对象序列化 JSON，
+    且谱面/配置大量使用字符串键，保留属性名最稳，避免设置读不回。
+  - HideStrings=true：加密用户字符串（谱面关键字、提示语等），提高静态搜索门槛。
+  - SuppressIldasm=true：写入抑制 ILDASM 反汇编标记。
+  注意：obfout\Mapping.txt 是“原名->混淆名”对照表，务必保密，不要随 exe 分发。
+-->
+<Obfuscator>
+  <Var name="InPath" value="." />
+  <Var name="OutPath" value="obfout" />
+
+  <Var name="KeepPublicApi" value="false" />
+  <Var name="HidePrivateApi" value="true" />
+  <Var name="RenameProperties" value="false" />
+  <Var name="RenameFields" value="true" />
+  <Var name="RenameEvents" value="true" />
+  <Var name="UseUnicodeNames" value="false" />
+  <Var name="HideStrings" value="true" />
+  <Var name="OptimizeMethods" value="true" />
+  <Var name="SuppressIldasm" value="true" />
+
+  <Module file="OpenSekaiTraceTool.dll" />
+</Obfuscator>
