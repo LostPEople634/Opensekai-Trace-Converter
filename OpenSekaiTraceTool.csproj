@@ -58,7 +58,7 @@
       <_BundleMain Include="@(FilesToBundle)"
                    Condition="'%(FilesToBundle.Filename)%(FilesToBundle.Extension)' == '$(TargetFileName)'" />
     </ItemGroup>
-    <Copy SourceFiles="$(_ObfOutDll)"
+    <Copy SourceFiles="$(TargetDir)obfout\$(TargetFileName)"
           DestinationFiles="@(_BundleMain)"
           OverwriteReadOnlyFiles="true" />
     <Message Text="单文件打包前已替换 bundle 内主程序集，命中条目数: @(_BundleMain->Count())" Importance="high" />

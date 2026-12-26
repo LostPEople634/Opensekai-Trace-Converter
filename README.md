@@ -10,7 +10,7 @@
 
 一个**完全离线、免安装运行时**的 Windows 桌面小工具：批量把 OpenSekai 谱面里的点击键 / 上滑键 / 长条头 / 长条尾一键换成对应类型与颜色的 Trace 键，并附带谱面格式互转、音频转码、舞萌 Simai 导出、多语言与经典外观等功能。
 
-A fully **offline, portable** Windows desktop tool that batch-converts Tap / Flick / Hold-start / Hold-end notes in OpenSekai charts into the matching Trace notes (keeping their original color), plus chart-format conversion, audio transcoding, maimai Simai export, four languages and a classic Win32 UI mode.
+A fully **offline, portable** Windows desktop tool that batch-converts Tap / Flick / Hold-start / Hold-end notes in [OpenSekai](https://github.com/) charts into the matching Trace notes (keeping their original color), plus chart-format conversion, audio transcoding, maimai Simai export, four languages and a classic Win32 UI mode.
 
 > 本工具是**外挂式本地文件转换器**，不是游戏内插件：它直接读写 OpenSekai 曲库目录里的 `score.json` / `manifest.json`。
 > It is an **external local-file converter**, not an in-game mod: it reads and writes the `score.json` / `manifest.json` files in your OpenSekai song library.
