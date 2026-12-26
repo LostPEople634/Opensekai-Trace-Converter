@@ -308,7 +308,12 @@ namespace Ostc.iOS
             };
         }
 
-        /// <summary>在 parent 上铺满一个可滚动容器，返回内部纵向 stack。</summary>
+        /// <summary>在 parent 上铺满一个可滚动容器，返回内部纵向 stack。
+        /// 结构：scroll(四边贴 SafeArea) -> content(四边贴 ContentLayoutGuide，宽度锁
+        /// FrameLayoutGuide) -> stack(四边贴 content 并留边距)。
+        /// 注意：NSLayoutDimension 两参数的 ConstraintEqualTo(anchor, x) 第二参是 multiplier
+        /// 而不是常量；“宽度 = 另一宽度 - 常量”不能写成 WidthAnchor.ConstraintEqualTo(other,-32)
+        /// （会被当成 multiplier=-32，约束失效后多行 label 被压成一个字宽逐字竖排）。</summary>
         public static UIScrollView MakeScrollStack(UIView parent, out UIStackView stack)
         {
             var scroll = new UIScrollView
@@ -319,6 +324,9 @@ namespace Ostc.iOS
             };
             parent.AddSubview(scroll);
 
+            var content = new UIView { TranslatesAutoresizingMaskIntoConstraints = false };
+            scroll.AddSubview(content);
+
             stack = new UIStackView
             {
                 Axis = UILayoutConstraintAxis.Vertical,
@@ -327,7 +335,7 @@ namespace Ostc.iOS
                 Distribution = UIStackViewDistribution.Fill,
                 TranslatesAutoresizingMaskIntoConstraints = false
             };
-            scroll.AddSubview(stack);
+            content.AddSubview(stack);
 
             NSLayoutConstraint.ActivateConstraints(new[]
             {
@@ -336,11 +344,17 @@ namespace Ostc.iOS
                 scroll.TopAnchor.ConstraintEqualTo(parent.SafeAreaLayoutGuide.TopAnchor),
                 scroll.BottomAnchor.ConstraintEqualTo(parent.SafeAreaLayoutGuide.BottomAnchor),
 
-                stack.LeadingAnchor.ConstraintEqualTo(scroll.ContentLayoutGuide.LeadingAnchor, 16),
-                stack.TrailingAnchor.ConstraintEqualTo(scroll.ContentLayoutGuide.TrailingAnchor, -16),
-                stack.TopAnchor.ConstraintEqualTo(scroll.ContentLayoutGuide.TopAnchor, 16),
-                stack.BottomAnchor.ConstraintEqualTo(scroll.ContentLayoutGuide.BottomAnchor, -28),
-                stack.WidthAnchor.ConstraintEqualTo(scroll.FrameLayoutGuide.WidthAnchor, -32)
+                content.LeadingAnchor.ConstraintEqualTo(scroll.ContentLayoutGuide.LeadingAnchor),
+                content.TrailingAnchor.ConstraintEqualTo(scroll.ContentLayoutGuide.TrailingAnchor),
+                content.TopAnchor.ConstraintEqualTo(scroll.ContentLayoutGuide.TopAnchor),
+                content.BottomAnchor.ConstraintEqualTo(scroll.ContentLayoutGuide.BottomAnchor),
+                // 关键：内容宽度锁定为滚动框宽度，只允许纵向滚动，避免水平方向塌缩。
+                content.WidthAnchor.ConstraintEqualTo(scroll.FrameLayoutGuide.WidthAnchor),
+
+                stack.LeadingAnchor.ConstraintEqualTo(content.LeadingAnchor, 16),
+                stack.TrailingAnchor.ConstraintEqualTo(content.TrailingAnchor, -16),
+                stack.TopAnchor.ConstraintEqualTo(content.TopAnchor, 16),
+                stack.BottomAnchor.ConstraintEqualTo(content.BottomAnchor, -28)
             });
             return scroll;
         }

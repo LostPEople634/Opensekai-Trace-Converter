@@ -13,7 +13,7 @@
     <SupportedOSPlatformVersion>16.0</SupportedOSPlatformVersion>
     <ApplicationId>io.github.lostpeople634.ostctrace</ApplicationId>
     <ApplicationDisplayVersion>1.9.1</ApplicationDisplayVersion>
-    <ApplicationVersion>2</ApplicationVersion>
+    <ApplicationVersion>3</ApplicationVersion>
     <!-- 只出未签名包，玩家用 Sideloadly/AltStore 以自己 Apple ID 自签 -->
     <EnableCodeSigning>false</EnableCodeSigning>
     <CodesignRequireProvisioningProfile>false</CodesignRequireProvisioningProfile>
@@ -21,6 +21,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Ostc.Core\Ostc.Core.csproj" />
+  </ItemGroup>
+
+  <!-- App 图标：预渲染各尺寸 PNG，Link 到 .app 根目录，配合 Info.plist 的 CFBundleIcons -->
+  <ItemGroup>
+    <BundleResource Include="Icons\*.png" Link="%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>
