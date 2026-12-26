@@ -19,7 +19,7 @@ A fully **offline, portable** Windows desktop tool that batch-converts Tap / Fli
 
 ## ⬇️ 下载 / Download
 
-前往 **[Releases 页面](https://github.com/LostPEople634/Opensekai-Trace-Converter/releases/latest)** 下载最新的 `OpenSekai Trace一键转换器.exe`（约 69 MB，单文件，已内置 .NET 8 桌面运行时）。
+前往 **[Releases 页面](https://github.com/LostPEople634/Opensekai-Trace-Converter/releases/latest)** 下载最新的 `OpenSekai.Trace.exe`（约 69 MB，单文件，已内置 .NET 8 桌面运行时）。受 GitHub 资产命名限制，Release 里的实际文件名为英文 `OpenSekai.Trace.exe`（页面上会显示中文标签「OpenSekai Trace一键转换器 v1.9」），下载后可自行重命名为 `OpenSekai Trace一键转换器.exe`，内容完全相同。
 
 - ✅ 64 位 Windows 10 / 11（win-x64），**无需另外安装 .NET**，双击即用。
 - 🧩 仅一个 exe，配置写在 `%APPDATA%\OpenSekaiTraceTool\settings.json`。
