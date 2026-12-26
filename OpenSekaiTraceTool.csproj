@@ -14,6 +14,18 @@
     <Version>1.9.1</Version>
   </PropertyGroup>
 
+  <!-- iOS/跨平台子项目不参与 Windows 版编译（它们由各自 csproj / GitHub macOS 工作流构建） -->
+  <ItemGroup>
+    <Compile Remove="Ostc.Core\**" />
+    <Compile Remove="Ostc.iOS\**" />
+    <Content Remove="Ostc.Core\**" />
+    <Content Remove="Ostc.iOS\**" />
+    <None Remove="Ostc.Core\**" />
+    <None Remove="Ostc.iOS\**" />
+    <EmbeddedResource Remove="Ostc.Core\**" />
+    <EmbeddedResource Remove="Ostc.iOS\**" />
+  </ItemGroup>
+
   <!--
     可选代码混淆：仅当发布命令带 -p:Obfuscate=true 时执行。
     关键：.NET 8 单文件打包 target GenerateSingleFileBundle 的输入是 @(FilesToBundle)，

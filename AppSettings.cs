@@ -12,7 +12,10 @@ namespace OpenSekaiTraceTool
         /// <summary>界面语言：zh-Hans / zh-Hant / en / ru</summary>
         public static string Language { get; set; } = L.ZhHans;
 
-        private static string Dir => Path.Combine(
+        /// <summary>平台注入的数据目录（iOS 等沙盒平台由启动代码设置）；为 null 时沿用 Windows 的 %APPDATA%。</summary>
+        public static string DataDirectoryOverride;
+
+        private static string Dir => DataDirectoryOverride ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenSekaiTraceTool");
 
         private static string FilePath => Path.Combine(Dir, "settings.json");

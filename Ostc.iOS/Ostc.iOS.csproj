@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- .NET for iOS（UIKit 纯代码界面）；云端用 Xcode 26.6 + workload 10.0.401 构建 -->
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Ostc.iOS</RootNamespace>
+    <AssemblyName>OstcTrace</AssemblyName>
+    <SupportedOSPlatformVersion>16.0</SupportedOSPlatformVersion>
+    <ApplicationId>io.github.lostpeople634.ostctrace</ApplicationId>
+    <ApplicationDisplayVersion>1.9.1</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <!-- 只出未签名包，玩家用 Sideloadly/AltStore 以自己 Apple ID 自签 -->
+    <EnableCodeSigning>false</EnableCodeSigning>
+    <CodesignRequireProvisioningProfile>false</CodesignRequireProvisioningProfile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ostc.Core\Ostc.Core.csproj" />
+  </ItemGroup>
+
+</Project>

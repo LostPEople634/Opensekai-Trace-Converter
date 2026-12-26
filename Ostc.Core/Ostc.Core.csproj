@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- 跨平台核心：Windows 桌面工程与 iOS 工程共享同一份源码。
+         本机只有 .NET 8 SDK 时只编 net8.0；检测到 .NET 10+ SDK（GitHub macOS）时追加 net10.0 供 iOS 引用。 -->
+    <TargetFrameworks Condition="$([MSBuild]::VersionGreaterThanOrEquals('$(NETCoreSdkVersion)','10.0'))">net8.0;net10.0</TargetFrameworks>
+    <TargetFrameworks Condition="!$([MSBuild]::VersionGreaterThanOrEquals('$(NETCoreSdkVersion)','10.0'))">net8.0</TargetFrameworks>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>OpenSekaiTraceTool</RootNamespace>
+    <AssemblyName>Ostc.Core</AssemblyName>
+    <!-- 只编译下面显式链接的源文件，不自动包含本目录任何文件 -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- 告诉共享源码：当前编译的是跨平台核心（禁用 Process/ffmpeg/Windows 转码等桌面实现） -->
+    <DefineConstants>$(DefineConstants);OSTC_CORE</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 与 Windows 版共用同一份源文件（链接，不复制），算法改动两边同时生效。
+         本项目位于 Windows 工程根目录下的 Ostc.Core\，所以上级 ..\ 即工程根。 -->
+    <Compile Include="..\TraceConverter.cs" Link="TraceConverter.cs" />
+    <Compile Include="..\Strings.cs" Link="Strings.cs" />
+    <Compile Include="..\AppSettings.cs" Link="AppSettings.cs" />
+    <Compile Include="..\Chart\ChartModel.cs" Link="Chart\ChartModel.cs" />
+    <Compile Include="..\Chart\ChartConverter.cs" Link="Chart\ChartConverter.cs" />
+    <Compile Include="..\Chart\SusFormat.cs" Link="Chart\SusFormat.cs" />
+    <Compile Include="..\Chart\UscFormat.cs" Link="Chart\UscFormat.cs" />
+    <Compile Include="..\Chart\MaiFormat.cs" Link="Chart\MaiFormat.cs" />
+    <Compile Include="..\Chart\PackFormats.cs" Link="Chart\PackFormats.cs" />
+  </ItemGroup>
+
+</Project>

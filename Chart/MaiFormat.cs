@@ -639,6 +639,16 @@ namespace OpenSekaiTraceTool
                     return;
                 }
 
+#if OSTC_CORE
+                // 苹果/iOS 版没有 Windows 媒体转码器，也不能启动 ffmpeg 子进程：
+                // 非 mp3（或需要补静音）时直接保留原始音频，并提示用户到电脑端处理。
+                string keepIOS = Path.Combine(folder, "track" + (srcExt == ".audio" ? ".ogg" : srcExt));
+                File.Copy(tmpSrc, keepIOS, true);
+                res.AudioEngine = "保留原始音频（iOS 未转码）";
+                Warnings.Add("苹果版暂不支持音频转 mp3" + (preDelaySec > 0.001 ? "与补静音" : "")
+                    + "，已保留原始文件 " + Path.GetFileName(keepIOS)
+                    + "；若舞萌模拟器要求 track.mp3 或音频偏移不对，请在电脑版转换后替换。");
+#else
                 if (AudioTranscoder.Convert(tmpSrc, dstMp3, AudioFormat.Mp3, out string engine, out string msg, preDelaySec))
                 {
                     res.AudioEngine = engine + (preDelaySec > 0.001 ? $"+补静音{preDelaySec:0.###}s" : "");
@@ -649,6 +659,7 @@ namespace OpenSekaiTraceTool
                 string keep = Path.Combine(folder, "track" + (srcExt == ".audio" ? ".ogg" : srcExt));
                 File.Copy(tmpSrc, keep, true);
                 Warnings.Add("音频转 mp3 失败（" + msg + "），已保留原始文件 " + Path.GetFileName(keep) + "；若模拟器不认请手动转成 track.mp3。");
+#endif
             }
             finally
             {

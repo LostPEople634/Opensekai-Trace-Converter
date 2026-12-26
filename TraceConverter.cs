@@ -347,6 +347,10 @@ namespace OpenSekaiTraceTool
             return null;
         }
 
+#if OSTC_CORE
+        // 苹果/iOS 沙盒禁止启动外部进程：跨平台核心里直接禁用 ffmpeg 探测。
+        public static bool HasFfmpeg() => false;
+#else
         public static bool HasFfmpeg()
         {
             try
@@ -366,7 +370,16 @@ namespace OpenSekaiTraceTool
             }
             catch { return false; }
         }
+#endif
 
+#if OSTC_CORE
+        /// <summary>iOS/跨平台核心不启动外部 ffmpeg（沙盒禁止子进程），仅给出提示。</summary>
+        public static bool FixAudio(string chartDir, out string message)
+        {
+            message = "当前苹果版不支持调用外部 ffmpeg 转码，请先在电脑上把音频转成 mp3/ogg/wav 后再导入。";
+            return false;
+        }
+#else
         /// <summary>用 ffmpeg 把不支持的音频转成 audio_fixed.mp3，并改 manifest.audioFileName</summary>
         public static bool FixAudio(string chartDir, out string message)
         {
@@ -422,6 +435,7 @@ namespace OpenSekaiTraceTool
             message = $"{Path.GetFileName(src)} → audio_fixed.mp3（manifest 已更新）";
             return true;
         }
+#endif
     }
 }
 
