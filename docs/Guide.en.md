@@ -1,4 +1,4 @@
-# OpenSekai Trace One-Click Converter — Complete Guide (v1.9, single-file protected build)
+# OpenSekai Trace One-Click Converter — Complete Guide (v1.9.1, single-file protected build)
 
 **by 豆包工作 (Doubao Work) · @辣椒油助燃 (LajiaoYou Zhuran)**
 
@@ -46,7 +46,7 @@ Because it is external:
 
 ### 1.3 Capability list in one sentence
 
-It batch-converts notes to Traces with backup/restore and a watch mode, rescans and health-checks the song library, converts between `.sus`, `.usc`, `.sekai` and `.zip`, repairs or transcodes chart audio to `.ogg/.mp3/.wav`, exports PJSK charts to maimai Simai `maidata` folders with three key-mapping modes, and offers four interface languages plus a classic Win32 appearance with configurable fonts.
+It batch-converts notes to Traces with backup/restore and a watch mode, rescans and health-checks the song library, converts between `.sus`, `.usc`, `.sekai` and `.zip`, repairs or transcodes chart audio to `.ogg/.mp3/.wav`, exports PJSK charts to maimai Simai `maidata` folders with three key-mapping modes, and offers configurable fonts plus four interface languages.
 
 ---
 
@@ -59,7 +59,7 @@ Players and chart collectors repeatedly run into the same chores:
 3. **Some songs cannot be played because of audio.** OpenSekai only accepts `.ogg`, `.mp3` and `.wav`. A `.m4a`/`.flac` audio file, or a `manifest.json` pointing at a missing file, produces "audio file not found / cannot load audio" errors when you press Play or Auto-play. This is unrelated to Trace conversion.
 4. **Format fragmentation.** Charts circulate as SUS text, USC JSON, WebSekai `.sekai` projects and OpenSekai `.zip` packages. Moving between them normally requires several tools.
 5. **Cross-game demand.** Players want to bring PJSK-style charts into maimai simulators such as Visual MaiMai, MiaCode and AstroDX, which use Simai `maidata.txt` folders and an 8-button circular layout — a different note model entirely.
-6. **Personal taste in UI.** Some users prefer a modern flat Win11 look with a chosen font and language; others want the compact classic Win32 controls and the old SimSun bitmap-style Chinese font.
+6. **Personal taste in UI.** Players want a chosen Chinese font and text size, plus English, Russian and Traditional Chinese interfaces.
 
 This tool bundles answers to all six into one portable executable.
 
@@ -74,7 +74,7 @@ This tool bundles answers to all six into one portable executable.
 | Audio | Health check & one-click repair; custom transcode dialog for `.ogg/.mp3/.wav`; ffmpeg first, Windows engine fallback |
 | Chart conversion | Batch 4×4 conversion among `.sus`, `.usc`, `.sekai`, `.zip`; pick charts straight from the library |
 | maimai export | `maidata` folder with `maidata.txt`, `track.mp3`, cover art; three key modes; relay-point taps; offset sync |
-| Appearance | Win11 vs classic Win32 mode with restart; font/size settings in modern mode; four languages |
+| Appearance | Font/size settings and four interface languages, applied immediately and remembered |
 | Safety | Timestamped backups, manifest backups, non-destructive output folders, fully offline source code |
 | Distribution | Single self-contained win-x64 exe (~69 MB), optional Obfuscar protection, no .NET install required |
 
@@ -228,21 +228,15 @@ Cross-game conversion is approximate. Complex PJSK slide geometry, easing and ef
 
 ## 9. Appearance, fonts and languages
 
-### 9.1 Win11 modern vs classic Win32 mode (v1.4)
+### 9.1 Settings: font, size, language
 
-The last button at the top-right toggles between **Classic controls mode** and **Win11 controls mode**. Clicking it asks whether to restart and apply the change. Confirm and the application restarts with classic Win32 chrome (raised 3D borders, square checkboxes, old-style title bar); click the button again (now labeled **Win11 controls mode**) and confirm to return. Cancel leaves everything unchanged. The choice is stored in `%APPDATA%\OpenSekaiTraceTool\settings.json`; deleting that file also restores the modern default. The audio dialog follows the same mode.
-
-In classic mode the whole UI uses **SimSun (宋体) 9 pt**, with **NSimSun (新宋体) 9 pt** for logs/inputs and bold SimSun 12 pt for the main convert button. Whether the strokes look like bitmap dots depends on your system ClearType setting; the font family itself is the vintage one.
-
-### 9.2 Settings: font, size, language (v1.5)
-
-The **Settings** button appears only in Win11 mode. Classic mode intentionally has no settings entry and fixed fonts; switch back to modern mode to change them. Settings offer:
+Click the **Settings** button at the top-right of the main window. Settings offer:
 
 1. **Font** — every installed system font, applied to the whole UI including Chinese/Japanese titles, inputs and logs.
 2. **Size** — 8 to 14.
 3. **Language** — exactly four: **简体中文 (default)**, **繁體中文**, **English**, **Русский**.
 
-Click OK to apply immediately and persist; Cancel discards changes. The native Windows title-bar text is drawn by the operating system font and is outside the app's control, which is normal.
+Click OK to apply immediately and persist; Cancel discards changes. The native Windows title-bar text is drawn by the operating system font and is outside the app's control, which is normal. Settings are stored in `%APPDATA%\OpenSekaiTraceTool\settings.json`; deleting it restores the default font and language.
 
 ---
 

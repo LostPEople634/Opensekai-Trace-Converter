@@ -8,9 +8,9 @@
 ![Release](https://img.shields.io/github/v/release/LostPEople634/Opensekai-Trace-Converter)
 ![Downloads](https://img.shields.io/github/downloads/LostPEople634/Opensekai-Trace-Converter/total)
 
-一个**完全离线、免安装运行时**的 Windows 桌面小工具：批量把 OpenSekai 谱面里的点击键 / 上滑键 / 长条头 / 长条尾一键换成对应类型与颜色的 Trace 键，并附带谱面格式互转、音频转码、舞萌 Simai 导出、多语言与经典外观等功能。
+一个**完全离线、免安装运行时**的 Windows 桌面小工具：批量把 OpenSekai 谱面里的点击键 / 上滑键 / 长条头 / 长条尾一键换成对应类型与颜色的 Trace 键，并附带谱面格式互转、音频转码、舞萌 Simai 导出、字体自定义与多语言等功能。
 
-A fully **offline, portable** Windows desktop tool that batch-converts Tap / Flick / Hold-start / Hold-end notes in [OpenSekai](https://github.com/) charts into the matching Trace notes (keeping their original color), plus chart-format conversion, audio transcoding, maimai Simai export, four languages and a classic Win32 UI mode.
+A fully **offline, portable** Windows desktop tool that batch-converts Tap / Flick / Hold-start / Hold-end notes in [OpenSekai](https://github.com/) charts into the matching Trace notes (keeping their original color), plus chart-format conversion, audio transcoding, maimai Simai export, customizable fonts and four interface languages.
 
 > 本工具是**外挂式本地文件转换器**，不是游戏内插件：它直接读写 OpenSekai 曲库目录里的 `score.json` / `manifest.json`。
 > It is an **external local-file converter**, not an in-game mod: it reads and writes the `score.json` / `manifest.json` files in your OpenSekai song library.
@@ -19,7 +19,7 @@ A fully **offline, portable** Windows desktop tool that batch-converts Tap / Fli
 
 ## ⬇️ 下载 / Download
 
-前往 **[Releases 页面](https://github.com/LostPEople634/Opensekai-Trace-Converter/releases/latest)** 下载最新的 `OpenSekai.Trace.exe`（约 69 MB，单文件，已内置 .NET 8 桌面运行时）。受 GitHub 资产命名限制，Release 里的实际文件名为英文 `OpenSekai.Trace.exe`（页面上会显示中文标签「OpenSekai Trace一键转换器 v1.9」），下载后可自行重命名为 `OpenSekai Trace一键转换器.exe`，内容完全相同。
+前往 **[Releases 页面](https://github.com/LostPEople634/Opensekai-Trace-Converter/releases/latest)** 下载最新的 `OpenSekai.Trace.exe`（约 69 MB，单文件，已内置 .NET 8 桌面运行时）。受 GitHub 资产命名限制，Release 里的实际文件名为英文 `OpenSekai.Trace.exe`（页面上会显示中文标签「OpenSekai Trace一键转换器 v1.9.1」），下载后可自行重命名为 `OpenSekai Trace一键转换器.exe`，内容完全相同。
 
 - ✅ 64 位 Windows 10 / 11（win-x64），**无需另外安装 .NET**，双击即用。
 - 🧩 仅一个 exe，配置写在 `%APPDATA%\OpenSekaiTraceTool\settings.json`。
@@ -67,8 +67,7 @@ A fully **offline, portable** Windows desktop tool that batch-converts Tap / Fli
 - 舞萌没有 PJSK 式滑动轨迹，复杂星星滑条 / 彩色 Guide / 隐形节点会被近似或跳过并在日志报告；建议导出后先在 MiaCode 的语法 / 无理检测里过一遍。
 
 ### 5. 外观与语言
-- 右上角可在 **Win11 现代控件**与**经典 Win32 控件**之间切换（重启生效，经典模式固定宋体 / 新宋体 9pt 且不提供设置入口）。
-- 现代模式的“设置”可改**字体、字号（8–14）与语言**：简体中文（默认）、繁體中文、English、Русский。
+- 右上角 **“设置”** 可自定义**字体、字号（8–14）与界面语言**：简体中文（默认）、繁體中文、English、Русский；点击“确定”后立即生效并自动记住选择。
 
 ---
 
