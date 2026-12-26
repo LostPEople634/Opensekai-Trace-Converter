@@ -1,6 +1,6 @@
 namespace OpenSekaiTraceTool
 {
-    /// <summary>设置窗口：字体 / 字号 / 语言（仅 Win11 控件模式可用）</summary>
+    /// <summary>设置窗口：字体 / 字号 / 语言</summary>
     public class SettingsDialog : Form
     {
         private ComboBox cbFont, cbSize, cbLang;
@@ -52,7 +52,8 @@ namespace OpenSekaiTraceTool
                 ForeColor = Color.FromArgb(120, 120, 120)
             };
 
-            btnOk = new Button { Text = L.T("ok"), Location = new Point(266, 250), Size = new Size(86, 30), DialogResult = DialogResult.OK };
+            // 不在这里设 DialogResult.OK：改为保存成功后手动关闭，保存失败时留在窗口并提示
+            btnOk = new Button { Text = L.T("ok"), Location = new Point(266, 250), Size = new Size(86, 30) };
             btnCancel = new Button { Text = L.T("cancel"), Location = new Point(358, 250), Size = new Size(86, 30), DialogResult = DialogResult.Cancel };
             btnOk.Click += (s, e) => Save();
             AcceptButton = btnOk;
@@ -98,7 +99,16 @@ namespace OpenSekaiTraceTool
             AppSettings.FontSize = size;
             AppSettings.Language = lang;
             L.Lang = lang;
-            AppSettings.Save();
+
+            if (!AppSettings.Save(out string err))
+            {
+                MessageBox.Show(this, L.T("msg_save_fail", err), L.T("set_title"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            DialogResult = DialogResult.OK;
+            Close();
         }
     }
 }

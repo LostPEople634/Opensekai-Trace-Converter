@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Text.Json;
 
 namespace OpenSekaiTraceTool
@@ -6,9 +5,7 @@ namespace OpenSekaiTraceTool
     /// <summary>程序设置（保存在 %APPDATA%\OpenSekaiTraceTool\settings.json）</summary>
     public static class AppSettings
     {
-        public static bool ClassicControls { get; set; }
-
-        /// <summary>Win11 模式下的界面字体（经典模式固定宋体，此项不生效）</summary>
+        /// <summary>界面字体（可在“设置”里更改）</summary>
         public static string FontFamilyName { get; set; } = "Microsoft YaHei UI";
         public static float FontSize { get; set; } = 9F;
 
@@ -27,8 +24,6 @@ namespace OpenSekaiTraceTool
                 if (!File.Exists(FilePath)) { L.Lang = Language; return; }
                 using var doc = JsonDocument.Parse(File.ReadAllText(FilePath));
                 var root = doc.RootElement;
-                if (root.TryGetProperty("classicControls", out var v))
-                    ClassicControls = v.ValueKind == JsonValueKind.True;
                 if (root.TryGetProperty("language", out var lg) && lg.ValueKind == JsonValueKind.String)
                 {
                     string s = lg.GetString();
@@ -49,93 +44,42 @@ namespace OpenSekaiTraceTool
             L.Lang = Language;
         }
 
-        public static void Save()
+        public static string DiagnosticsPath => FilePath;
+
+        public static bool Save() => Save(out _);
+
+        /// <summary>手动用 Utf8JsonWriter 写出设置：不依赖反射/匿名类型构造参数名，
+        /// 即使经过 Obfuscar 混淆、裁剪或单文件发布，也不会因参数名丢失而抛 NotSupportedException。
+        /// 失败时返回 false 并把完整异常写入 %TEMP%\OpenSekaiTraceTool_settings_error.log（不再静默吞掉）。</summary>
+        public static bool Save(out string error)
         {
+            error = null;
             try
             {
                 Directory.CreateDirectory(Dir);
-                File.WriteAllText(FilePath, JsonSerializer.Serialize(new
+                using (var fs = new FileStream(FilePath, FileMode.Create, FileAccess.Write, FileShare.None))
+                using (var w = new Utf8JsonWriter(fs, new JsonWriterOptions { Indented = true }))
                 {
-                    classicControls = ClassicControls,
-                    language = Language,
-                    fontFamily = FontFamilyName,
-                    fontSize = FontSize
-                }, new JsonSerializerOptions { WriteIndented = true }), new System.Text.UTF8Encoding(false));
+                    w.WriteStartObject();
+                    w.WriteString("language", string.IsNullOrEmpty(Language) ? L.ZhHans : Language);
+                    w.WriteString("fontFamily", string.IsNullOrWhiteSpace(FontFamilyName) ? "Microsoft YaHei UI" : FontFamilyName);
+                    w.WriteNumber("fontSize", FontSize);
+                    w.WriteEndObject();
+                }
+                return true;
             }
-            catch { }
-        }
-    }
-
-    /// <summary>经典（无主题 / 老式 Win32）控件外观</summary>
-    public static class ClassicTheme
-    {
-        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
-        private static extern int SetWindowTheme(IntPtr hWnd, string pszSubAppName, string pszSubIdList);
-
-        private const int WM_THEMECHANGED = 0x031A;
-
-        [DllImport("user32.dll", CharSet = CharSet.Auto)]
-        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
-
-        // 老式点阵观感的字体：宋体 9pt（中文，小字号下走点阵笔画）、新宋体给等宽日志框
-        private static Font uiFont, logFont, bigFont, monoFont;
-
-        private static string PickFont(params string[] names)
-        {
-            foreach (string n in names)
+            catch (Exception ex)
             {
+                error = ex.GetType().Name + ": " + ex.Message;
                 try
                 {
-                    using var f = new FontFamily(n);
-                    return n;
+                    string logPath = Path.Combine(Path.GetTempPath(), "OpenSekaiTraceTool_settings_error.log");
+                    File.AppendAllText(logPath,
+                        $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Save failed to {FilePath}{Environment.NewLine}{ex}{Environment.NewLine}");
                 }
                 catch { }
+                return false;
             }
-            return SystemFonts.DefaultFont.FontFamily.Name;
-        }
-
-        public static Font UiFont => uiFont ??= new Font(PickFont("宋体", "SimSun", "新宋体"), 9F);
-        public static Font LogFont => logFont ??= new Font(PickFont("新宋体", "NSimSun", "宋体", "SimSun"), 9F);
-        public static Font BigFont => bigFont ??= new Font(PickFont("宋体", "SimSun"), 12F, FontStyle.Bold);
-        public static Font MonoFont => monoFont ??= new Font(PickFont("新宋体", "NSimSun", "宋体"), 9F);
-
-        /// <summary>把控件树上的主题全部剥掉，变成经典外观</summary>
-        public static void Apply(Control root)
-        {
-            if (root == null) return;
-            try
-            {
-                if (root.IsHandleCreated)
-                {
-                    SetWindowTheme(root.Handle, "", "");
-                    SendMessage(root.Handle, WM_THEMECHANGED, IntPtr.Zero, IntPtr.Zero);
-                }
-                foreach (Control c in root.Controls) Apply(c);
-            }
-            catch { }
-        }
-
-        /// <summary>把控件树上的字体换成老式点阵观感字体</summary>
-        public static void ApplyFonts(Control root)
-        {
-            if (root == null) return;
-            try
-            {
-                if (root is TextBoxBase) root.Font = LogFont;                 // 输入框 / 日志框
-                else if (root is Button b && b.Font.Bold && b.Font.Size >= 11F) root.Font = BigFont; // 主按钮
-                else if (root is Label l && l.Font.Name == "Consolas") root.Font = MonoFont;
-                else root.Font = UiFont;
-                foreach (Control c in root.Controls) ApplyFonts(c);
-            }
-            catch { }
-        }
-
-        /// <summary>一次性套用：经典外观 + 点阵字体</summary>
-        public static void ApplyAll(Control root)
-        {
-            ApplyFonts(root);
-            Apply(root);
-            root.PerformLayout();
         }
     }
 }

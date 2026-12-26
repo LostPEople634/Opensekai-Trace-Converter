@@ -84,12 +84,6 @@ namespace OpenSekaiTraceTool
             CancelButton = btnCancel;
         }
 
-        protected override void OnShown(EventArgs e)
-        {
-            base.OnShown(e);
-            if (AppSettings.ClassicControls) ClassicTheme.ApplyAll(this);
-        }
-
         private Button MakeFormatButton(string text, int x, int y, string tip)
         {
             var btn = new Button

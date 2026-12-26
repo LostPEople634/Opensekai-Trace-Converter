@@ -14,7 +14,7 @@ namespace OpenSekaiTraceTool
         private GroupBox grpOptions;
         private CheckBox chkTap, chkFlick, chkHead, chkTail, chkBackup, chkWatch;
         private RadioButton rbKeep, rbGreen, rbYellow;
-        private Button btnConvert, btnPreview, btnRestore, btnOpen, btnSelectAll, btnBrowse, btnScan, btnAudio, btnAudioConvert, btnTheme, btnSettings, btnChart;
+        private Button btnConvert, btnPreview, btnRestore, btnOpen, btnSelectAll, btnBrowse, btnScan, btnAudio, btnAudioConvert, btnSettings, btnChart;
 
         private FileSystemWatcher watcher;
         private readonly ConcurrentQueue<string> pendingDirs = new();
@@ -38,22 +38,11 @@ namespace OpenSekaiTraceTool
 
         private DateTime lastScanTime = DateTime.MinValue;
 
-        protected override void OnShown(EventArgs e)
-        {
-            base.OnShown(e);
-            if (AppSettings.ClassicControls)
-            {
-                ClassicTheme.ApplyAll(this);
-                btnTheme.Text = L.T("mode_modern");
-            }
-        }
-
         // ---------------- 外观 / 语言 ----------------
         private Font cachedUiFont, cachedBigFont;
 
         private Font UiFont()
         {
-            if (AppSettings.ClassicControls) return ClassicTheme.UiFont;
             if (cachedUiFont == null || cachedUiFont.Name != AppSettings.FontFamilyName || cachedUiFont.Size != AppSettings.FontSize)
             {
                 try { cachedUiFont = new Font(AppSettings.FontFamilyName, AppSettings.FontSize); }
@@ -64,7 +53,6 @@ namespace OpenSekaiTraceTool
 
         private Font BigFont()
         {
-            if (AppSettings.ClassicControls) return ClassicTheme.BigFont;
             if (cachedBigFont == null || cachedBigFont.Name != AppSettings.FontFamilyName || cachedBigFont.Size != AppSettings.FontSize + 2F)
             {
                 try { cachedBigFont = new Font(AppSettings.FontFamilyName, AppSettings.FontSize + 2F, FontStyle.Bold); }
@@ -77,7 +65,7 @@ namespace OpenSekaiTraceTool
         {
             var f = UiFont();
             Font = f;
-            foreach (Control c in new Control[] { lblLib, txtRoot, lv, txtLog, lblStatus, grpOptions, chkTap, chkFlick, chkHead, chkTail, chkBackup, chkWatch, rbKeep, rbGreen, rbYellow, btnPreview, btnRestore, btnOpen, btnSelectAll, btnBrowse, btnScan, btnAudio, btnAudioConvert, btnTheme, btnSettings, btnChart })
+            foreach (Control c in new Control[] { lblLib, txtRoot, lv, txtLog, lblStatus, grpOptions, chkTap, chkFlick, chkHead, chkTail, chkBackup, chkWatch, rbKeep, rbGreen, rbYellow, btnPreview, btnRestore, btnOpen, btnSelectAll, btnBrowse, btnScan, btnAudio, btnAudioConvert, btnSettings, btnChart })
                 c.Font = f;
             btnConvert.Font = BigFont();
         }
@@ -88,7 +76,6 @@ namespace OpenSekaiTraceTool
             lblLib.Text = L.T("library");
             btnScan.Text = L.T("refresh");
             btnBrowse.Text = L.T("browse");
-            btnTheme.Text = AppSettings.ClassicControls ? L.T("mode_modern") : L.T("mode_classic");
             btnSettings.Text = L.T("settings");
             btnChart.Text = L.T("cv2_btn");
 
@@ -120,44 +107,10 @@ namespace OpenSekaiTraceTool
             btnOpen.Text = L.T("open_lib");
             btnAudio.Text = L.T("audio_audit");
             btnAudioConvert.Text = L.T("audio_convert");
-
-            // 经典控件模式下没有设置（字体固定）
-            btnSettings.Visible = !AppSettings.ClassicControls;
-            btnTheme.Visible = true;
-        }
-
-        // ---------------- 控件外观切换 ----------------
-        private void ToggleControlStyle()
-        {
-            bool toClassic = !AppSettings.ClassicControls;
-            string ask = toClassic ? L.T("msg_switch_classic") : L.T("msg_switch_modern");
-
-            var r = MessageBox.Show(this, ask, L.T("msg_switch_title"), MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
-            if (r != DialogResult.OK) return;
-
-            AppSettings.ClassicControls = toClassic;
-            AppSettings.Save();
-
-            try
-            {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                {
-                    FileName = Application.ExecutablePath,
-                    UseShellExecute = true,
-                    WorkingDirectory = AppContext.BaseDirectory
-                });
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(this, L.T("msg_restart_fail", ex.Message), L.T("msg_tip"),
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-            Application.Exit();
         }
 
         private void OpenSettings()
         {
-            if (AppSettings.ClassicControls) return; // 经典模式无设置
             using var dlg = new SettingsDialog();
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
             ApplyFont();
@@ -211,14 +164,6 @@ namespace OpenSekaiTraceTool
             btnBrowse.Click += (s, e) => BrowseFolder();
             btnScan.Click += (s, e) => Scan(keepChecked: true);
 
-            btnTheme = new Button
-            {
-                Text = AppSettings.ClassicControls ? L.T("mode_modern") : L.T("mode_classic"),
-                Location = new Point(618, 12),
-                Size = new Size(124, 28)
-            };
-            btnTheme.Click += (s, e) => ToggleControlStyle();
-
             btnSettings = new Button
             {
                 Text = L.T("settings"),
@@ -251,7 +196,7 @@ namespace OpenSekaiTraceTool
                 dlg.ShowDialog(this);
             };
 
-            panelTop.Controls.AddRange(new Control[] { lblLib, txtRoot, btnScan, btnBrowse, btnTheme, btnSettings, btnChart });
+            panelTop.Controls.AddRange(new Control[] { lblLib, txtRoot, btnScan, btnBrowse, btnSettings, btnChart });
 
             // ---- 列表 ----
             lv = new ListView

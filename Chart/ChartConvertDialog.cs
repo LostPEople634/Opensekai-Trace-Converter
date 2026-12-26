@@ -33,12 +33,6 @@ namespace OpenSekaiTraceTool
             BuildUi();
         }
 
-        protected override void OnShown(EventArgs e)
-        {
-            base.OnShown(e);
-            if (AppSettings.ClassicControls) ClassicTheme.ApplyAll(this);
-        }
-
         private void BuildUi()
         {
             Text = L.T("cv2_title");
@@ -238,7 +232,6 @@ namespace OpenSekaiTraceTool
             dlg.Controls.AddRange(new Control[] { clb, btnAll, btnOk, btnCancel });
             dlg.AcceptButton = btnOk;
             dlg.CancelButton = btnCancel;
-            dlg.Shown += (s, e) => { if (AppSettings.ClassicControls) ClassicTheme.ApplyAll(dlg); };
 
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
 

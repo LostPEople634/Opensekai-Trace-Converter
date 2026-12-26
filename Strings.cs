@@ -17,14 +17,12 @@ namespace OpenSekaiTraceTool
 
         static L()
         {
-            A("app_title", "OpenSekai Trace 一键转换器  v1.9 单文件保护版    by 豆包工作,@辣椒油助燃", "OpenSekai Trace 一鍵轉換器  v1.9 單檔保護版    by 豆包工作,@辣椒油助燃", "OpenSekai Trace Converter  v1.9 Single-File Protected    by 豆包工作,@辣椒油助燃", "OpenSekai Trace — конвертер  v1.9 защищённый    by 豆包工作,@辣椒油助燃");
+            A("app_title", "OpenSekai Trace 一键转换器  v1.9.1 单文件保护版    by 豆包工作,@辣椒油助燃", "OpenSekai Trace 一鍵轉換器  v1.9.1 單檔保護版    by 豆包工作,@辣椒油助燃", "OpenSekai Trace Converter  v1.9.1 Single-File Protected    by 豆包工作,@辣椒油助燃", "OpenSekai Trace — конвертер  v1.9.1 защищённый    by 豆包工作,@辣椒油助燃");
 
             // 顶部
             A("library", "谱面库：", "譜面庫：", "Score library:", "Папка нот:");
             A("refresh", "刷新曲库 (F5)", "重新整理 (F5)", "Refresh (F5)", "Обновить (F5)");
             A("browse", "浏览…", "瀏覽…", "Browse…", "Обзор…");
-            A("mode_classic", "经典控件模式", "傳統控制項模式", "Classic controls", "Классика");
-            A("mode_modern", "Win11 控件模式", "Win11 控制項模式", "Win11 controls", "Стиль Win11");
             A("settings", "设置", "設定", "Settings", "Настройки");
             A("browse_desc", "选择 OpenSekai 的 CustomMusicScores 文件夹", "選擇 OpenSekai 的 CustomMusicScores 資料夾", "Pick the OpenSekai CustomMusicScores folder", "Выберите папку CustomMusicScores");
 
@@ -175,25 +173,21 @@ namespace OpenSekaiTraceTool
             A("cv_done", "完成：{0}/{1} 个。回游戏里刷新曲库，再点『开始游玩』。", "完成：{0}/{1} 個。回遊戲裡重新整理，再點『開始遊玩』。",
                 "Done: {0}/{1}. Refresh the library in game, then Play.", "Готово: {0}/{1}. Обновите библиотеку в игре и нажмите Play.");
 
-            // 控件模式切换
-            A("msg_switch_classic", "将把界面切换成经典控件（老式 Win32 外观）。\n\n是否重启并设置应用程序？", "將把介面切換成傳統控制項（舊式 Win32 外觀）。\n\n是否重新啟動並設定應用程式？",
-                "Switch the UI to classic controls (old Win32 look).\n\nRestart and apply?", "Переключить на классические элементы (стиль Win32).\n\nПерезапустить?");
-            A("msg_switch_modern", "将把界面切换回 Win11 控件模式（现代外观）。\n\n是否重启并设置应用程序？", "將把介面切換回 Win11 控制項模式（現代外觀）。\n\n是否重新啟動並設定應用程式？",
-                "Switch the UI back to Win11 controls (modern look).\n\nRestart and apply?", "Вернуть элементы Win11 (современный вид).\n\nПерезапустить?");
-            A("msg_switch_title", "切换界面模式", "切換介面模式", "Switch UI mode", "Режим интерфейса");
-            A("msg_restart_fail", "重启失败，请手动重新打开程序：\n{0}", "重新啟動失敗，請手動重新開啟程式：\n{0}",
-                "Restart failed, please reopen the app manually:\n{0}", "Не удалось перезапустить, откройте приложение вручную:\n{0}");
             A("msg_tip", "提示", "提示", "Notice", "Внимание");
+            A("msg_save_fail", "设置保存失败。\n\n原因：{0}\n\n完整错误已写到系统临时文件夹（%TEMP%）里的 OpenSekaiTraceTool_settings_error.log。",
+                "設定儲存失敗。\n\n原因：{0}\n\n完整錯誤已寫到系統暫存資料夾（%TEMP%）裡的 OpenSekaiTraceTool_settings_error.log。",
+                "Settings could not be saved.\n\nReason: {0}\n\nFull error was written to OpenSekaiTraceTool_settings_error.log in your TEMP folder (%TEMP%).",
+                "Не удалось сохранить настройки.\n\nПричина: {0}\n\nПодробная ошибка записана в OpenSekaiTraceTool_settings_error.log во временной папке (%TEMP%).");
 
             // 设置窗口
             A("set_title", "设置", "設定", "Settings", "Настройки");
             A("set_font", "字体：", "字型：", "Font:", "Шрифт:");
             A("set_size", "字号：", "字級：", "Size:", "Размер:");
             A("set_lang", "语言：", "語言：", "Language:", "Язык:");
-            A("set_note", "经典控件模式下字体固定为老式宋体，且没有设置；如需改字体/语言请先切回 Win11 控件模式。",
-                "傳統控制項模式下字型固定為舊式新細明體，且沒有設定；如需改字型/語言請先切回 Win11 控制項模式。",
-                "In classic mode the font is fixed to the old SimSun face and settings are unavailable. Switch back to Win11 controls to change font or language.",
-                "В классическом режиме шрифт фиксирован (SimSun), настройки недоступны. Вернитесь в режим Win11.");
+            A("set_note", "字体、字号和语言在点击“确定”后保存并立即生效；设置会自动记住，下次打开仍然保留。",
+                "字體、字級和語言在點擊「確定」後儲存並立即生效；設定會自動記住，下次開啟仍保留。",
+                "Font, size and language are saved and applied immediately after clicking OK. Your preferences are remembered for the next launch.",
+                "Шрифт, размер и язык сохраняются и применяются сразу после нажатия OK. Настройки запоминаются для следующего запуска.");
             A("set_preview", "示例文字 Aa 谱面 Traces 123", "範例文字 Aa 譜面 Traces 123", "Sample text Aa Chart Traces 123", "Пример текста Aa Ноты Traces 123");
             A("ok", "确定", "確定", "OK", "OK");
             A("cancel", "取消", "取消", "Cancel", "Отмена");
