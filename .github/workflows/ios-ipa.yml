@@ -13,38 +13,59 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install .NET SDK 10.0.401 into home folder
+      - name: Diagnose preinstalled toolchain
         run: |
-          curl -sSL https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh
-          bash dotnet-install.sh --version 10.0.401 --install-dir "$HOME/.dotnet"
-          echo "DOTNET_ROOT=$HOME/.dotnet" >> "$GITHUB_ENV"
-          echo "$HOME/.dotnet" >> "$GITHUB_PATH"
+          echo "--- preinstalled dotnet ---"; which dotnet || true; dotnet --version || true
+          echo "--- Xcode apps ---"; ls -d /Applications/Xcode*.app || true
+          sw_vers
 
-      - name: Show .NET version
-        run: dotnet --version
+      # 当前 macos-26 镜像预装了 .NET 11，必须把 10.0.401 装到独立目录并关闭多级查找，
+      # 否则会用 11 SDK 装 10 workload set，触发 emscripten manifest 冲突。
+      - name: Install isolated .NET SDK 10.0.401
+        run: |
+          set -e
+          curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+          bash /tmp/dotnet-install.sh --version 10.0.401 --install-dir "$HOME/dotnet10"
+          echo "DOTNET_ROOT=$HOME/dotnet10" >> "$GITHUB_ENV"
+          echo "DOTNET_MULTILEVEL_LOOKUP=0" >> "$GITHUB_ENV"
+          echo "$HOME/dotnet10" >> "$GITHUB_PATH"
+          "$HOME/dotnet10/dotnet" --version
+          "$HOME/dotnet10/dotnet" --list-sdks
 
-      # 经实测可用的版本组合：workload set 10.0.401（iOS 26.5）必须配 Xcode 26.6。
-      # 装完整 maui workload（内含 ios SDK），避免单独装 maui-ios 时的 NETSDK1147。
-      - name: Install workload set 10.0.401 (includes iOS)
-        run: dotnet workload install maui --version 10.0.401
-
+      # iOS workload 26.5.x 严格要求 Xcode 26.6；先确认镜像里存在该版本。
       - name: Select Xcode 26.6
-        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+        run: |
+          set -e
+          if [ ! -d /Applications/Xcode_26.6.app ]; then
+            echo "::error::/Applications/Xcode_26.6.app not found. Available Xcodes:"
+            ls -d /Applications/Xcode*.app || true
+            exit 1
+          fi
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          xcodebuild -version
 
-      - name: Show Xcode / macOS version
-        run: xcodebuild -version && sw_vers
+      # 纯 net10.0-ios 单目标 UIKit 工程只需 ios workload；不装完整 maui，避免 emscripten 冲突。
+      - name: Install iOS workload set 10.0.401
+        run: |
+          set -e
+          export DOTNET_ROOT="$HOME/dotnet10"
+          export DOTNET_MULTILEVEL_LOOKUP=0
+          "$HOME/dotnet10/dotnet" workload install ios --version 10.0.401
 
       - name: Build shared core (net10.0)
-        run: dotnet build Ostc.Core/Ostc.Core.csproj -c Release -f net10.0 --nologo
+        run: |
+          export DOTNET_ROOT="$HOME/dotnet10"
+          export DOTNET_MULTILEVEL_LOOKUP=0
+          "$HOME/dotnet10/dotnet" build Ostc.Core/Ostc.Core.csproj -c Release -f net10.0 --nologo
 
       - name: Publish unsigned iOS app (ios-arm64) -> IPA
-        run: >
-          dotnet publish Ostc.iOS/Ostc.iOS.csproj
-          -c Release
-          -f net10.0-ios
-          -r ios-arm64
-          -p:EnableCodeSigning=false
-          --nologo
+        run: |
+          set -e
+          export DOTNET_ROOT="$HOME/dotnet10"
+          export DOTNET_MULTILEVEL_LOOKUP=0
+          "$HOME/dotnet10/dotnet" publish Ostc.iOS/Ostc.iOS.csproj \
+            -c Release -f net10.0-ios -r ios-arm64 \
+            -p:EnableCodeSigning=false --nologo
 
       - name: Locate IPA
         run: |
