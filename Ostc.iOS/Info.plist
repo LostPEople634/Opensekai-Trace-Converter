@@ -9,7 +9,7 @@
   <key>CFBundleIdentifier</key>
   <string>io.github.lostpeople634.ostctrace</string>
   <key>CFBundleVersion</key>
-  <string>1</string>
+  <string>2</string>
   <key>CFBundleShortVersionString</key>
   <string>1.9.1</string>
   <key>MinimumOSVersion</key>
@@ -34,6 +34,9 @@
     <string>UIInterfaceOrientationLandscapeLeft</string>
     <string>UIInterfaceOrientationLandscapeRight</string>
   </array>
+  <!-- 自签侧载 App 不含加密网络功能，声明豁免，避免每次构建的合规提示 -->
+  <key>ITSAppUsesNonExemptEncryption</key>
+  <false/>
   <!-- 允许通过“文件”App / 其他 App 打开谱面与压缩包，并把结果存到文件 App -->
   <key>UIFileSharingEnabled</key>
   <true/>

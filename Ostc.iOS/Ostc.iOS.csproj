@@ -13,7 +13,7 @@
     <SupportedOSPlatformVersion>16.0</SupportedOSPlatformVersion>
     <ApplicationId>io.github.lostpeople634.ostctrace</ApplicationId>
     <ApplicationDisplayVersion>1.9.1</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationVersion>2</ApplicationVersion>
     <!-- 只出未签名包，玩家用 Sideloadly/AltStore 以自己 Apple ID 自签 -->
     <EnableCodeSigning>false</EnableCodeSigning>
     <CodesignRequireProvisioningProfile>false</CodesignRequireProvisioningProfile>

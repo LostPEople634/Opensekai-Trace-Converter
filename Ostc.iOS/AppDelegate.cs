@@ -1,6 +1,5 @@
 using Foundation;
 using UIKit;
-using System.Text.Json.Nodes;
 using OpenSekaiTraceTool;
 
 namespace Ostc.iOS
@@ -9,101 +8,52 @@ namespace Ostc.iOS
     public class AppDelegate : UIApplicationDelegate
     {
         public override UIWindow Window { get; set; }
-
-        private UITextView _log;
+        public static MainViewController Main { get; private set; }
 
         public override bool FinishedLaunching(UIApplication application, NSDictionary launchOptions)
         {
+            // 必须在任何 Core 文件/设置访问前注入 iOS 沙盒目录
+            IosPaths.Init();
+            try
+            {
+                AppSettings.DataDirectoryOverride = IosPaths.AppData;
+                AppSettings.Load();
+            }
+            catch { }
+
             Window = new UIWindow(UIScreen.MainScreen.Bounds);
-
-            var vc = new UIViewController();
-            vc.View.BackgroundColor = UIColor.SystemBackground;
-            vc.Title = "OSTC 转换器";
-
-            var title = new UILabel
-            {
-                Text = "OpenSekai Trace 转换器",
-                Font = UIFont.BoldSystemFontOfSize(22),
-                TextAlignment = UITextAlignment.Center,
-                Lines = 0
-            };
-
-            var subtitle = new UILabel
-            {
-                Text = "iOS 自签测试版 · by 豆包工作,@辣椒油助燃",
-                Font = UIFont.SystemFontOfSize(12),
-                TextColor = UIColor.SecondaryLabel,
-                TextAlignment = UITextAlignment.Center,
-                Lines = 0
-            };
-
-            var button = UIButton.FromType(UIButtonType.System);
-            button.SetTitle("运行核心自测（Trace 转换）", UIControlState.Normal);
-            button.TitleLabel.Font = UIFont.BoldSystemFontOfSize(16);
-            button.TouchUpInside += (s, e) => RunSelfTest();
-
-            _log = new UITextView
-            {
-                Editable = false,
-                Font = UIFont.FromName("Menlo", 12) ?? UIFont.SystemFontOfSize(12),
-                BackgroundColor = UIColor.SecondarySystemBackground,
-                Text = "点按钮调用 Ostc.Core 里的 TraceConverter.Apply …\n",
-                Layer = { CornerRadius = 8 }
-            };
-
-            var stack = new UIStackView(new UIView[] { title, subtitle, button, _log })
-            {
-                Axis = UILayoutConstraintAxis.Vertical,
-                Spacing = 14,
-                Alignment = UIStackViewAlignment.Fill,
-                Distribution = UIStackViewDistribution.Fill
-            };
-            stack.TranslatesAutoresizingMaskIntoConstraints = false;
-            vc.View.AddSubview(stack);
-
-            NSLayoutConstraint.ActivateConstraints(new NSLayoutConstraint[]
-            {
-                stack.LeadingAnchor.ConstraintEqualTo(vc.View.SafeAreaLayoutGuide.LeadingAnchor, 16),
-                stack.TrailingAnchor.ConstraintEqualTo(vc.View.SafeAreaLayoutGuide.TrailingAnchor, -16),
-                stack.TopAnchor.ConstraintEqualTo(vc.View.SafeAreaLayoutGuide.TopAnchor, 16),
-                stack.BottomAnchor.ConstraintEqualTo(vc.View.SafeAreaLayoutGuide.BottomAnchor, -16),
-                _log.HeightAnchor.ConstraintGreaterThanOrEqualTo(220)
-            });
-
-            Window.RootViewController = new UINavigationController(vc);
+            Main = new MainViewController();
+            var nav = new UINavigationController(Main);
+            nav.NavigationBar.PrefersLargeTitles = false;
+            Window.RootViewController = nav;
             Window.MakeKeyAndVisible();
+
+            // App 未运行时被“用其他应用打开”唤起
+            if (launchOptions != null && launchOptions.ContainsKey(UIApplication.LaunchOptionsUrlKey))
+            {
+                if (launchOptions[UIApplication.LaunchOptionsUrlKey] is NSUrl url)
+                    HandleIncoming(url);
+            }
             return true;
         }
 
-        private void RunSelfTest()
+        // App 在后台/运行中被文件打开
+        public override bool OpenUrl(UIApplication app, NSUrl url, NSDictionary options)
+        {
+            HandleIncoming(url);
+            return true;
+        }
+
+        private void HandleIncoming(NSUrl url)
         {
             try
             {
-                // 构造两条最小谱面音符：普通单击 + 上滑单击，验证核心算法在 iOS 上可运行
-                var notes = new JsonArray
-                {
-                    new JsonObject { ["noteBaseType"] = 1, ["category"] = 0 },
-                    new JsonObject { ["noteBaseType"] = 3 }
-                };
-
-                var opt = new ConvertOptions();
-                var r = TraceConverter.Apply(notes, opt);
-
-                var n0 = notes[0] as JsonObject;
-                var n1 = notes[1] as JsonObject;
-                var an = typeof(TraceConverter).Assembly.GetName();
-
-                _log.Text =
-                    "Apply OK: Tap=" + r.Tap + " Flick=" + r.Flick + " Total=" + r.Total + "\n" +
-                    "note0 -> base=" + n0?["noteBaseType"] + " cat=" + n0?["category"] + "（期望 11/4）\n" +
-                    "note1 -> base=" + n1?["noteBaseType"] + " cat=" + n1?["category"] + "（期望 4/8）\n" +
-                    "HasFfmpeg()=" + TraceConverter.HasFfmpeg() + "（iOS 核心期望 False）\n" +
-                    "Core 程序集: " + an.Name + " v" + an.Version + "\n" +
-                    "✅ 核心库在 iOS 上运行正常。文件导入 / 转换 / 导出界面将在下一版接入。";
+                string staged = IosFiles.StageUrl(url);
+                IncomingQueue.Add(staged);
             }
             catch (System.Exception ex)
             {
-                _log.Text = "❌ 自测失败：" + ex;
+                NSLog("OSTC incoming import failed: {0}", ex.Message);
             }
         }
     }
