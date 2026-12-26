@@ -53,7 +53,7 @@ namespace Ostc.iOS
             }
             catch (System.Exception ex)
             {
-                NSLog("OSTC incoming import failed: {0}", ex.Message);
+                Console.WriteLine("OSTC incoming import failed: " + ex.Message);
             }
         }
     }

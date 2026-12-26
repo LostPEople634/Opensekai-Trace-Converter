@@ -103,7 +103,7 @@ namespace Ostc.iOS
 
                 var fm = NSFileManager.DefaultManager;
                 NSError err;
-                bool ok = fm.CopyItem(url, NSUrl.FromFilename(dest), out err);
+                bool ok = fm.Copy(url, NSUrl.FromFilename(dest), out err);
                 if (!ok)
                 {
                     bool isDir = false;
@@ -199,18 +199,17 @@ namespace Ostc.iOS
                 av.PopoverPresentationController.SourceView = sourceView ?? vc.View;
                 var b = sourceView?.Bounds ?? vc.View.Bounds;
                 av.PopoverPresentationController.SourceRect = new CoreGraphics.CGRect(
-                    b.GetMidX(), b.GetMaxY() - 8, 1, 1);
+                    b.X + b.Width * 0.5, b.Y + b.Height - 8.0, 1.0, 1.0);
                 av.PopoverPresentationController.PermittedArrowDirections = UIPopoverArrowDirection.Down;
             }
             vc.PresentViewController(av, true, null);
         }
     }
 
-    /// <summary>文件 App 多选器（文件 + 文件夹 + 常见谱面格式）。delegate 用静态引用保活，避免被 GC 后无回调。</summary>
+    /// <summary>文件 App 多选器（文件 + 文件夹 + 常见谱面格式）。
+    /// 用 C# 事件而不是手写 delegate 子类，避免绑定版本间协议类名/方法名差异。</summary>
     public static class Picker
     {
-        private static MultiPickerDelegate _current;
-
         public static void Pick(UIViewController vc, Action<NSUrl[]> done)
         {
             UTType T(string id) => UTType.CreateFromIdentifier(id) ?? UTTypes.Data;
@@ -226,30 +225,26 @@ namespace Ostc.iOS
             {
                 AllowsMultipleSelection = true
             };
-            _current = new MultiPickerDelegate(urls =>
+
+            EventHandler<UIDocumentPickedAtUrlsEventArgs> picked = null;
+            EventHandler cancelled = null;
+            picked = (s, e) =>
             {
-                _current = null;
-                done?.Invoke(urls);
-            });
-            picker.Delegate = _current;
+                picker.DismissViewController(true, null);
+                picker.DidPickDocumentAtUrls -= picked;
+                picker.WasCancelled -= cancelled;
+                done?.Invoke(e.Urls ?? Array.Empty<NSUrl>());
+            };
+            cancelled = (s, e) =>
+            {
+                picker.DismissViewController(true, null);
+                picker.DidPickDocumentAtUrls -= picked;
+                picker.WasCancelled -= cancelled;
+            };
+            picker.DidPickDocumentAtUrls += picked;
+            picker.WasCancelled += cancelled;
+
             vc.PresentViewController(picker, true, null);
-        }
-    }
-
-    public class MultiPickerDelegate : UIDocumentPickerViewControllerDelegate
-    {
-        private readonly Action<NSUrl[]> _done;
-        public MultiPickerDelegate(Action<NSUrl[]> done) { _done = done; }
-
-        public override void DidPickDocument(UIDocumentPickerViewController controller, NSUrl[] urls)
-        {
-            controller.DismissViewController(true, null);
-            _done?.Invoke(urls ?? Array.Empty<NSUrl>());
-        }
-
-        public override void WasCancelled(UIDocumentPickerViewController controller)
-        {
-            controller.DismissViewController(true, null);
         }
     }
 

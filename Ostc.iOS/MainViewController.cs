@@ -161,7 +161,6 @@ namespace Ostc.iOS
             bool dir = Directory.Exists(path);
             var share = Ui.Button((dir ? "📦 " : "📄 ") + Path.GetFileName(path),
                 (s, e) => IosFiles.SharePaths(this, new[] { path }, (UIView)s), false, 12);
-            share.ContentHorizontalAlignment = UIControlContentHorizontalAlignment.Left;
             share.SetContentHuggingPriority(250f, UILayoutConstraintAxis.Horizontal);
 
             var del = Ui.Button("删除", (s, e) =>
